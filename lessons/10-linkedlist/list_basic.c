@@ -113,3 +113,16 @@ int main(void) {
     printf("释放后 head = %p （应该是 (nil)）\n", (void *)head);
     return 0;
 }
+
+void reverse_list(Node **head){
+    Node *prev = NULL;
+    Node *cur = head;
+    while (cur != NULL)
+    {
+        Node *next = cur->next;
+        cur->next = prev;
+        prev = cur;
+        cur = next;
+    }
+    *head = prev;
+}

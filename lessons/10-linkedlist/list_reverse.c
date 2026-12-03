@@ -79,6 +79,16 @@ void free_list(Node **head) {
 // ============================================================
 void reverse_list(Node **head) {
     // TODO: 按上面 ①②③④ 写
+    Node *cur = *head;
+    Node *prev = NULL;
+    while (cur != NULL)
+    {
+        Node *next = cur->next;
+        cur->next = prev;
+        prev = cur;
+        cur = next;
+    }
+    *head = prev;
     (void)head;
 }
 
@@ -97,7 +107,23 @@ void reverse_list(Node **head) {
 // ============================================================
 int delete_value(Node **head, int value) {
     // TODO
-    (void)head; (void)value;
+    Node *p = *head;
+    while (p->data == value && *head != NULL)
+    {
+        *head = p->next;
+        free(p);
+        p = *head;
+    }
+
+    while(p != NULL && p->next != NULL){
+        if(p->next->data == value){
+            p->next = p->next->next;
+        }
+    }
+
+
+    (void)head;
+    (void)value;
     return 0;
 }
 

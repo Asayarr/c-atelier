@@ -7,32 +7,45 @@
 
 ## 目录
 
-0. [环境与工具链](#0-环境与工具链)
-1. [程序结构](#1-程序结构)
-2. [基本数据类型](#2-基本数据类型)
-3. [输入输出 printf / scanf](#3-输入输出-printf--scanf)
+**第 1 部分 · 语言基础**
+
+1. [环境与工具链](#1-环境与工具链)
+2. [程序结构](#2-程序结构)
+3. [基本数据类型](#3-基本数据类型)
 4. [运算符与类型转换](#4-运算符与类型转换)
-5. [控制流](#5-控制流)
-6. [函数](#6-函数)
-7. [指针](#7-指针核心)
-8. [数组](#8-数组)
-9. [字符串](#9-字符串)
-10. [多文件编译与头文件](#10-多文件编译与头文件)
-11. [结构体 struct](#11-结构体-struct)
-12. [动态内存 malloc / free](#12-动态内存-malloc--free)
-13. [文件读写](#13-文件读写)
-14. [调试与常见崩溃](#14-调试与常见崩溃)
-15. [常用库函数速查](#15-常用库函数速查)
-16. [常见坑总结](#16-常见坑总结)
-17. [C# → C 对照表](#17-c--c-对照表)
-18. [指针进阶](#18-指针进阶)
-19. [链表](#19-链表)
-20. [循环与表达式陷阱](#20-循环与表达式陷阱)
-21. [考试题型与程序题模板](#21-考试题型与程序题模板)
+5. [输入输出 printf / scanf](#5-输入输出-printf--scanf)
+6. [控制流](#6-控制流)
+7. [循环与表达式陷阱](#7-循环与表达式陷阱)
+8. [函数](#8-函数)
+
+**第 2 部分 · 指针与数据组织**
+
+9. [指针（核心）](#9-指针核心)
+10. [数组](#10-数组)
+11. [字符串](#11-字符串)
+12. [指针进阶](#12-指针进阶)
+13. [结构体 struct](#13-结构体-struct)
+14. [动态内存 malloc / free](#14-动态内存-malloc--free)
+15. [链表](#15-链表)
+
+**第 3 部分 · 工程、库与调试**
+
+16. [多文件编译与头文件](#16-多文件编译与头文件)
+17. [文件读写](#17-文件读写)
+18. [常用库函数速查](#18-常用库函数速查)
+19. [调试与常见崩溃](#19-调试与常见崩溃)
+
+**第 4 部分 · 复习与速查**
+
+20. [常见坑总结](#20-常见坑总结)
+21. [C# → C 对照表](#21-c--c-对照表)
+22. [考试题型与程序题模板](#22-考试题型与程序题模板)
 
 ---
 
-## 0. 环境与工具链
+# 第 1 部分 · 语言基础
+
+## 1. 环境与工具链
 
 ### 工具是分开的（不像 Visual Studio 全包）
 
@@ -68,7 +81,7 @@ gcc main.o myutils.o -o app                      # 链接
 
 ---
 
-## 1. 程序结构
+## 2. 程序结构
 
 ```c
 #include <stdio.h>          // 预处理：把头文件内容"粘贴"到这
@@ -95,7 +108,7 @@ int main(void) {            // 入口，必须有且只有一个
 
 ---
 
-## 2. 基本数据类型
+## 3. 基本数据类型
 
 | 类型 | C# 对应 | 本机大小 | printf | scanf |
 |------|---------|---------|--------|-------|
@@ -122,7 +135,21 @@ int main(void) {            // 入口，必须有且只有一个
 
 ---
 
-## 3. 输入输出 printf / scanf
+## 4. 运算符与类型转换
+
+和 C# 基本一致：`+ - * / % ++ --`、`== != < > <= >=`、`&& || !`、`+= -=` 等。
+
+注意：
+- **整数除法会截断**：`10 / 3` = `3`（不是 3.33）
+- **整数取模**：`10 % 3` = `1`
+- **除以零**：整数 `a / 0` 直接崩溃（不是异常！）
+- 隐式转换：小范围→大范围安全（`int`→`double`）
+- 显式强转：`(int)3.9` = `3`（直接砍小数，**不四舍五入**）
+- ⚠️ 有符号和无符号混用会有诡异行为，尽量别混
+
+---
+
+## 5. 输入输出 printf / scanf
 
 ### 格式串是"模板"
 
@@ -205,21 +232,7 @@ scanf("%d", &age);           // ← 注意 &！
 
 ---
 
-## 4. 运算符与类型转换
-
-和 C# 基本一致：`+ - * / % ++ --`、`== != < > <= >=`、`&& || !`、`+= -=` 等。
-
-注意：
-- **整数除法会截断**：`10 / 3` = `3`（不是 3.33）
-- **整数取模**：`10 % 3` = `1`
-- **除以零**：整数 `a / 0` 直接崩溃（不是异常！）
-- 隐式转换：小范围→大范围安全（`int`→`double`）
-- 显式强转：`(int)3.9` = `3`（直接砍小数，**不四舍五入**）
-- ⚠️ 有符号和无符号混用会有诡异行为，尽量别混
-
----
-
-## 5. 控制流
+## 6. 控制流
 
 和 C# 几乎一样，可直接迁移：
 
@@ -241,7 +254,93 @@ switch (x) {
 
 ---
 
-## 6. 函数
+## 7. 循环与表达式陷阱
+
+### 7.1 `do-while` 至少执行一次
+
+```c
+int i = 6;
+do { printf("%d", i--); } while (0);   // 输出 6
+```
+判断在**最后**，所以条件一开始就是假，循环体也已经跑了一遍。
+
+### 7.2 `continue` 可能造成死循环
+
+```c
+int i = 0;
+while (i < 10) {
+    if (i < 1) continue;   // i==0 时一直 continue，i 永远是 0
+    if (i == 5) break;
+    i++;                   // ← 永远执行不到
+}
+```
+`continue` 在 `while` 里**只跳回条件判断**，会跳过 `i++`。把 `i++` 写进 `while(...)` 或用 `for` 才安全。
+
+### 7.3 循环结束后循环变量是「越界」的那个值
+
+```c
+int i, j;
+for (i = 0; i < 10; i++) ;      // i = 10（不是 9）
+for (i = 0; i < 2; i++)
+    for (j = 0; j < 3; j++) ;   // j = 3（不是 2）
+```
+只有 `for (int i = ...)`（在括号里声明）时，循环结束 `i` 才**不存在**了。
+
+```c
+int k = 10;
+while (k--);          // 条件为假时 k 已经减过了 → k = -1
+```
+
+### 7.4 负数取模：符号跟着被除数
+
+```c
+ 7 % 4   //  3
+-7 % 4   // -3    ← 不是 3
+-1 % 4   // -1
+```
+所以若 `i` 可为负数，`i %= 4` 有 **7 种**可能值：`-3 -2 -1 0 1 2 3`。
+
+### 7.5 复合赋值是右结合
+
+```c
+int a = 10;
+a += a *= a;        // 先 a *= a → 100，再 a += 100 → 200
+```
+> 严格说这是**未定义行为**（同一表达式里多次改同一变量），gcc 会警告，但考试给固定答案。
+
+### 7.6 短路会跳过副作用
+
+```c
+int x = 5, y = 7, z = 8;
+z += x++ || y++ || ++z;    // x++ 为真 → 后面全不执行
+// x=6, y=7, z=9
+```
+> `&&` / `||` 的结果只有 **0 / 1**，所以 `x && 1` ≡ `x != 0`（不是 `x == 1`）。
+
+### 7.7 悬空 else（看花括号，不看缩进）
+
+```c
+if (a < b)
+    if (b < 0) c = 0;
+    else c++;          // ← 这个 else 配【内层】if
+```
+> 外层为假时整个 if 语句被跳过（c 不变），别以为会走 else。
+
+### 7.8 `if(cond);` 的分号是空语句
+
+```c
+if (x > 0);        // if 体 = 空语句
+    y = 1;         // 这行【总是】执行
+
+if (x > 0)
+    y = 1;;        // 多写分号 → else 找不到配对 → 编译错误
+else
+    y = 2;
+```
+
+---
+
+## 8. 函数
 
 ```c
 // 定义：返回类型 函数名(参数)
@@ -283,7 +382,9 @@ square(&a);             // a 变成 36
 
 ---
 
-## 7. 指针（核心）
+# 第 2 部分 · 指针与数据组织
+
+## 9. 指针（核心）
 
 ### 直觉
 
@@ -319,7 +420,7 @@ int b = a;     // 复制：b 是 a 的副本，各改各的互不影响
 
 ---
 
-## 8. 数组
+## 10. 数组
 
 | | C# | C |
 |---|---|---|
@@ -371,7 +472,7 @@ print_arr(a, 3);                    // 传数组名（已是地址，不用 &）
 
 ---
 
-## 9. 字符串
+## 11. 字符串
 
 ### 本质：`char` 数组 + 结尾的 `\0`
 
@@ -420,63 +521,126 @@ fgets(name, sizeof(name), stdin);   // 更安全：读整行且限长
 
 ---
 
-## 10. 多文件编译与头文件
+## 12. 指针进阶
 
-### 约定：`.h` 放声明，`.c` 放实现
+### 12.1 二级指针（指向指针的指针）
 
-**`math_utils.h`**
 ```c
-#ifndef MATH_UTILS_H      // 头文件保护：防止被重复 include
-#define MATH_UTILS_H
+int a = 42;
+int *p = &a;        // 一级指针：p 存 a 的地址
+int **pp = &p;      // 二级指针：pp 存 p 的地址
 
-int add(int a, int b);    // 只写声明
-int mul(int a, int b);
-
-#endif
+*pp;                // == p      （顺着 pp 找到 p）
+**pp;               // == 42     （再解一层 = a）
 ```
 
-**`math_utils.c`**
-```c
-#include "math_utils.h"   // 包含自己的头文件，保证声明/实现一致
+| 表达式 | 类型 | 值 |
+|--------|------|-----|
+| `a` | `int` | 42 |
+| `p` | `int *` | &a |
+| `pp` | `int **` | &p |
+| `*pp` | `int *` | &a（等于 p）|
+| `**pp` | `int` | 42（等于 a）|
 
-int add(int a, int b) { return a + b; }
-int mul(int a, int b) { return a * b; }
+**为什么需要二级指针？** 因为函数要改**调用者的指针本身**（和 `swap` 要改外部变量同理，只是升了一级）：
+
+```c
+// 在函数里给调用者的指针分配内存
+void fill(int **pp, int n, int val) {
+    *pp = malloc(n * sizeof(int));   // ⚠️ 是 *pp = malloc，不是 pp = malloc
+    if (*pp == NULL) return;
+    for (int i = 0; i < n; i++) (*pp)[i] = val;
+}
+
+int *arr = NULL;
+fill(&arr, 5, 7);        // 传二级指针：&arr
+free(arr);
 ```
 
-**`main.c`**
+⚠️ 常见错误：
 ```c
-#include <stdio.h>
-#include "math_utils.h"
-
-int main(void) {
-    printf("%d\n", add(3, 5));
-    return 0;
+void fill(int **pp, int n) {
+    int *tmp = malloc(n * sizeof(int));   // ❌ 只改了局部变量 tmp
+    int *pp2 = malloc(n * sizeof(int));   // ❌ 参数重名/改形参，都传不出去
 }
 ```
+一定要写 `*pp = malloc(...)`。
 
-**编译**：`gcc main.c math_utils.c -o app`
+> 对应 C#：`Node **head` ≈ **`ref Node head`**（改引用本身）；`Node *head` ≈ 传引用类型的副本（只能改对象内部字段）。
 
-### 编译 vs 链接（重要区别）
+### 12.2 指针数组 vs 数组指针（最容易混的一对）
 
-| 问题 | 阶段 | 报错 |
-|------|------|------|
-| 漏了 `.h` | **编译**期 | `fatal error: xxx.h: No such file or directory` |
-| 漏了 `.c` | **链接**期 | `undefined reference to 'add'`（找不到函数**实现**）|
-
-> `#include` 让编译器**认识**函数（有声明即可编译过）；链接器负责把**实现**接起来。两者是不同阶段。
-
-### 头文件保护
 ```c
-#ifndef XXX_H      // 如果没定义过
-#define XXX_H      // 就定义它
-// ... 内容 ...
-#endif
+int *arr[5];        // 指针数组：数组里装 5 个 int*   → sizeof(arr) = 40（5 × 8）
+int (*p)[5];        // 数组指针：一个指针，指向 int[5]  → sizeof(p) = 8
 ```
-或用 `#pragma once`（更简单，广泛支持）。
+
+| | `int *a[5]`（指针数组）| `int (*p)[5]`（数组指针）|
+|---|---|---|
+| 本质 | 5 个元素的数组，元素是 `int*` | 1 个指针，指向「5 个 int 的数组」|
+| `sizeof` | 40（64 位）| 8 |
+| `+1` 移动 | 一个指针（8 字节）| 一整行（20 字节）|
+| 典型用途 | 字符串数组、`argv` | 二维数组传参、行操作 |
+
+**看括号**：`[]` 比 `*` 优先级高，所以 `int *a[5]` 就是 `int *(a[5])`（数组）；加括号强制先看 `*`，`int (*p)[5]` 才是指针。
+
+```c
+// 二维数组传参：必须用「数组指针」，不能写成 int **
+void print_matrix(int (*m)[3], int rows) {
+    for (int i = 0; i < rows; i++)
+        for (int j = 0; j < 3; j++)
+            printf("%d", m[i][j]);
+}
+
+int mat[2][3] = {{1,2,3},{4,5,6}};
+print_matrix(mat, 2);
+```
+
+### 12.3 函数指针
+
+```c
+int add(int a, int b) { return a + b; }
+int sub(int a, int b) { return a - b; }
+
+int (*fp)(int, int) = add;    // 声明：fp 是「指向函数的指针」
+fp(3, 5);                     // 8    （两种调用都行）
+(*fp)(3, 5);                  // 8
+
+fp = sub;                     // 换一个函数
+```
+
+**函数指针数组（做菜单分发）**：
+```c
+int (*ops[4])(int, int) = {add, sub, mul, divide};
+
+int choice;
+scanf("%d", &choice);
+if (choice < 1 || choice > 4) { printf("无效\n"); return 1; }   // ⚠️ 一定要查范围
+if (choice == 4 && y == 0)   { printf("除数不能为 0\n"); return 1; }
+printf("%d", ops[choice - 1](x, y));
+```
+
+**回调函数（qsort）**：
+```c
+int cmp_asc(const void *a, const void *b) {
+    return *(const int *)a - *(const int *)b;   // 升序；b-a 就是降序
+}
+
+int a[] = {3, 1, 2};
+qsort(a, 3, sizeof(int), cmp_asc);   // <stdlib.h>
+```
+> 比较函数**必须**是 `int cmp(const void*, const void*)` 这个签名，先强转再取值。
+
+**用 typedef 给函数指针起名（可读性大提升）**：
+```c
+typedef int (*BinOp)(int, int);
+BinOp fp = add;
+BinOp ops[4] = {add, sub, mul, divide};
+```
 
 ---
 
-## 11. 结构体 struct
+## 13. 结构体 struct
 
 把一组相关数据打包成**一个自定义类型**（相当于 C# 的 class 去掉方法）。
 
@@ -548,7 +712,7 @@ for (int i = 0; i < 3; i++)
 
 ---
 
-## 12. 动态内存 malloc / free
+## 14. 动态内存 malloc / free
 
 ### 为什么要它
 `int arr[5];` 大小**编译期写死**。若想"用户输入几个就开几个"，必须运行时分配 —— 用**堆内存**。
@@ -589,304 +753,9 @@ free(arr);                            // 3) 释放
 
 ---
 
-## 13. 文件读写
+## 15. 链表
 
-### 打开与关闭
-
-```c
-#include <stdio.h>
-
-FILE *f = fopen("data.txt", "w");     // 打开
-if (f == NULL) {                       // ⚠️ 必须检查！
-    printf("打开失败\n");
-    return 1;
-}
-// ... 读写 ...
-fclose(f);                             // ⚠️ 必须关闭
-```
-
-**铁律：每次 `fopen` 必须配一次 `fclose`**（不关会泄漏，数据可能没落盘）。可以**复用同一个 `FILE*` 变量**，但每次打开都要单独关闭。
-
-### 打开模式
-
-| 模式 | 含义 |
-|------|------|
-| `"r"` | 只读（文件必须存在）|
-| `"w"` | 只写（**清空**原内容，不存在则创建）|
-| `"a"` | 追加（在末尾接着写）|
-| `"r+"` | 读写 |
-| `"rb"` / `"wb"` | 二进制模式 |
-
-### 读写函数（"f" 前缀 = 带文件参数）
-
-```c
-fprintf(f, "%s %d\n", name, age);      // 写：和 printf 一样，多一个文件参数
-fscanf(f, "%19s %d", name, &age);      // 读：和 scanf 一样，多一个文件参数
-fgets(line, sizeof(line), f);          // 安全读一行
-fputs("...", f);                       // 写字符串
-```
-
-- `fscanf` 返回成功读到的个数（`== 2` 表示成功读了两个）
-- `fgets` 读到文件末尾或出错返回 `NULL`（`while (fgets(...) != NULL)`）
-
-### 路径是相对"当前目录"
-`fopen("data.txt", ...)` 找的是**运行程序时所在目录**下的文件，不是源文件所在目录。
-
----
-
-## 14. 调试与常见崩溃
-
-### Segmentation fault（段错误）
-
-程序访问了"不该访问的内存"，被操作系统击毙。**没有异常、没有提示，直接死**。
-
-| 原因 | 例子 |
-|------|------|
-| 解引用空指针 | `int *p = NULL; *p = 5;` |
-| 野指针（未初始化）| `int *p; *p = 5;` |
-| 数组越界 | `arr[100000] = 5;` |
-| free 之后再用 | `free(p); *p = 5;` |
-| 改只读字符串字面量 | `char *s = "hi"; s[0] = 'H';` |
-| 无限递归（栈溢出）| 函数无限自调 |
-| `fopen` 返回 NULL 未检查就 `fgets` | `fgets(..., NULL);` |
-
-退出码 `139` = `128 + 11`（信号 `SIGSEGV`）。
-
-### 用 AddressSanitizer 精确定位（强烈推荐）
-
-```bash
-gcc -g -fsanitize=address 文件.c -o 输出 -Wall -Wextra
-./输出
-```
-
-它会打印**出错文件与行号**，还能抓内存泄漏、越界、use-after-free：
-
-```
-==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000
-    #0 ... in main /tmp/s1.c:4      ← 就是这一行
-```
-
----
-
-## 15. 常用库函数速查
-
-### `<stdio.h>`
-| 函数 | 作用 |
-|------|------|
-| `printf(fmt, ...)` | 格式化输出 |
-| `scanf(fmt, ...)` | 格式化输入 |
-| `fgets(buf, n, stdin)` | 安全读一行 |
-| `fopen` / `fclose` | 打开/关闭文件（第 9 课）|
-| `fprintf` / `fscanf` | 文件读写（第 9 课）|
-
-### `<string.h>`
-| 函数 | 作用 | C# 对应 |
-|------|------|---------|
-| `strlen(s)` | 长度（不含 `\0`）| `s.Length` |
-| `strcpy(dst, src)` | 复制 | `b = a` |
-| `strcmp(a, b)` | 比较，相等返回 0 | `a.CompareTo(b)` |
-| `strcat(dst, src)` | 拼接 | `a + b` |
-| `strchr(s, c)` | 找字符 | `IndexOf` |
-
-### `<stdlib.h>`
-| 函数 | 作用 |
-|------|------|
-| `malloc` / `free` | 动态内存（第 8 课）|
-| `atoi` / `atof` | 字符串转数字 |
-| `abs` | 绝对值 |
-| `rand` / `srand` | 随机数 |
-
-### `<math.h>`
-
-| 函数 | 作用 | 例子 |
-|------|------|------|
-| `sqrt(x)` | 平方根 | `sqrt(16)` = 4.0 |
-| `pow(x,y)` | x 的 y 次方 | `pow(2,10)` = 1024 |
-| `fabs(x)` | 浮点绝对值 | `fabs(-3.5)` = 3.5 |
-| `ceil(x)` | 向上取整 | `ceil(3.2)` = 4 |
-| `floor(x)` | 向下取整 | `floor(3.8)` = 3 |
-| `round(x)` | 四舍五入 | `round(3.5)` = 4 |
-| `fmod(x,y)` | 浮点取余 | `fmod(7.5,2)` = 1.5 |
-| `log(x)` / `log10(x)` | 自然对数 / 以10为底 | `log10(1000)` = 3 |
-| `exp(x)` | e 的 x 次方 | `exp(1)` = 2.718 |
-| `sin/cos/tan(x)` | 三角函数（弧度）| |
-
-⚠️ `abs` 是 `<stdlib.h>` 的**整数**绝对值，`fabs` 才是 `<math.h>` 的**浮点**绝对值。
-> Linux 下编译需加 `-lm`：`gcc a.c -o a -lm`。
-
----
-
-## 16. 常见坑总结
-
-1. `printf` 第一个参数必须是格式串，不能直接传变量
-2. `scanf` 格式串**不能写提示文字**；读普通变量**要加 `&`**
-3. 漏 `&` → 程序崩溃/诡异行为，编译器不一定报错
-4. 数组**越界不报错**（未定义行为）
-5. 数组不能 `=` 赋值、不能用 `==` 比较（要用 `strcpy`/`strcmp`）
-6. `sizeof` / `strlen` 返回 `size_t`，打印用 `%zu`
-7. 局部变量**不初始化 = 垃圾值**
-8. **整数溢出**不报错，会绕回
-9. **除以零**直接崩溃（不是异常）
-10. `switch` 不写 `break` 会"贯穿"
-11. 整数除法会**截断**小数
-12. 传数组给函数会**退化成指针**，`sizeof` 失真，必须另传长度
-13. `char *s = "字面量"` 是**只读的**，不能改
-14. `.gitignore` 不支持行尾注释；已跟踪文件要 `git rm --cached`
-15. `fopen` 之后**必须检查 NULL**，否则 `fgets`/`fprintf` → 段错误
-16. `scanf` 读普通变量/成员要 `&`；`printf` 要值不要 `&`（别搞反）
-17. `malloc` 用完必须 `free`；越界写堆内存会破坏数据 / 崩溃
-18. `%s` 读字符串不加宽度会溢出 → 用 `%19s`（数组容量 - 1）
-19. 段错误没有提示 → 用 `gcc -g -fsanitize=address` 定位行号
-
----
-
-## 17. C# → C 对照表
-
-| C# | C |
-|----|----|
-| `using System;` | `#include <stdio.h>`（机制不同：粘贴）|
-| `class` / 方法 | 只有函数（顶层）|
-| `static void Main()` | `int main(void)` |
-| `Console.WriteLine` | `printf(...\n)` |
-| `Console.ReadLine` + `Parse` | `scanf` / `fgets` + `atoi` |
-| `string`（不可变对象）| `char[]` + `\0`（可变）|
-| `bool` | 用 `int`（0 假，非 0 真）|
-| `int`（永远 4 字节）| `int`（大小不保证）|
-| `List<int>` | `int*` + `malloc` + 手动记长度 |
-| `ref` 参数 | 传指针 `&` / `*` |
-| 委托 | 函数指针 |
-| 泛型 | 无（`void*` / 宏）|
-| 异常 | 返回错误码 / `errno` |
-| GC 自动回收 | `malloc` / `free` 手动管理 |
-| 数组带边界检查 | 无边界检查 |
-| `class`（引用类型，有方法）| `struct`（值类型，只有数据；方法用函数实现）|
-| `new Student()` | `Student s;`（栈）或 `malloc`（堆）|
-| `File.ReadAllText` | `fopen` + `fgets` + `fclose` |
-
----
-
-## 18. 指针进阶
-
-### 18.1 二级指针（指向指针的指针）
-
-```c
-int a = 42;
-int *p = &a;        // 一级指针：p 存 a 的地址
-int **pp = &p;      // 二级指针：pp 存 p 的地址
-
-*pp;                // == p      （顺着 pp 找到 p）
-**pp;               // == 42     （再解一层 = a）
-```
-
-| 表达式 | 类型 | 值 |
-|--------|------|-----|
-| `a` | `int` | 42 |
-| `p` | `int *` | &a |
-| `pp` | `int **` | &p |
-| `*pp` | `int *` | &a（等于 p）|
-| `**pp` | `int` | 42（等于 a）|
-
-**为什么需要二级指针？** 因为函数要改**调用者的指针本身**（和 `swap` 要改外部变量同理，只是升了一级）：
-
-```c
-// 在函数里给调用者的指针分配内存
-void fill(int **pp, int n, int val) {
-    *pp = malloc(n * sizeof(int));   // ⚠️ 是 *pp = malloc，不是 pp = malloc
-    if (*pp == NULL) return;
-    for (int i = 0; i < n; i++) (*pp)[i] = val;
-}
-
-int *arr = NULL;
-fill(&arr, 5, 7);        // 传二级指针：&arr
-free(arr);
-```
-
-⚠️ 常见错误：
-```c
-void fill(int **pp, int n) {
-    int *tmp = malloc(n * sizeof(int));   // ❌ 只改了局部变量 tmp
-    int *pp2 = malloc(n * sizeof(int));   // ❌ 参数重名/改形参，都传不出去
-}
-```
-一定要写 `*pp = malloc(...)`。
-
-> 对应 C#：`Node **head` ≈ **`ref Node head`**（改引用本身）；`Node *head` ≈ 传引用类型的副本（只能改对象内部字段）。
-
-### 18.2 指针数组 vs 数组指针（最容易混的一对）
-
-```c
-int *arr[5];        // 指针数组：数组里装 5 个 int*   → sizeof(arr) = 40（5 × 8）
-int (*p)[5];        // 数组指针：一个指针，指向 int[5]  → sizeof(p) = 8
-```
-
-| | `int *a[5]`（指针数组）| `int (*p)[5]`（数组指针）|
-|---|---|---|
-| 本质 | 5 个元素的数组，元素是 `int*` | 1 个指针，指向「5 个 int 的数组」|
-| `sizeof` | 40（64 位）| 8 |
-| `+1` 移动 | 一个指针（8 字节）| 一整行（20 字节）|
-| 典型用途 | 字符串数组、`argv` | 二维数组传参、行操作 |
-
-**看括号**：`[]` 比 `*` 优先级高，所以 `int *a[5]` 就是 `int *(a[5])`（数组）；加括号强制先看 `*`，`int (*p)[5]` 才是指针。
-
-```c
-// 二维数组传参：必须用「数组指针」，不能写成 int **
-void print_matrix(int (*m)[3], int rows) {
-    for (int i = 0; i < rows; i++)
-        for (int j = 0; j < 3; j++)
-            printf("%d", m[i][j]);
-}
-
-int mat[2][3] = {{1,2,3},{4,5,6}};
-print_matrix(mat, 2);
-```
-
-### 18.3 函数指针
-
-```c
-int add(int a, int b) { return a + b; }
-int sub(int a, int b) { return a - b; }
-
-int (*fp)(int, int) = add;    // 声明：fp 是「指向函数的指针」
-fp(3, 5);                     // 8    （两种调用都行）
-(*fp)(3, 5);                  // 8
-
-fp = sub;                     // 换一个函数
-```
-
-**函数指针数组（做菜单分发）**：
-```c
-int (*ops[4])(int, int) = {add, sub, mul, divide};
-
-int choice;
-scanf("%d", &choice);
-if (choice < 1 || choice > 4) { printf("无效\n"); return 1; }   // ⚠️ 一定要查范围
-if (choice == 4 && y == 0)   { printf("除数不能为 0\n"); return 1; }
-printf("%d", ops[choice - 1](x, y));
-```
-
-**回调函数（qsort）**：
-```c
-int cmp_asc(const void *a, const void *b) {
-    return *(const int *)a - *(const int *)b;   // 升序；b-a 就是降序
-}
-
-int a[] = {3, 1, 2};
-qsort(a, 3, sizeof(int), cmp_asc);   // <stdlib.h>
-```
-> 比较函数**必须**是 `int cmp(const void*, const void*)` 这个签名，先强转再取值。
-
-**用 typedef 给函数指针起名（可读性大提升）**：
-```c
-typedef int (*BinOp)(int, int);
-BinOp fp = add;
-BinOp ops[4] = {add, sub, mul, divide};
-```
-
----
-
-## 19. 链表
-
-### 19.1 为什么需要链表
+### 15.1 为什么需要链表
 
 | | 数组 `int a[5]` | 链表 |
 |---|---|---|
@@ -895,7 +764,105 @@ BinOp ops[4] = {add, sub, mul, divide};
 | 中间插入/删除 | 后面全部搬家 O(n) | 改两个指针 O(1) |
 | 容量 | 固定（或 `realloc`）| 想加就加 |
 
-### 19.2 结构体自引用
+### 15.2 `head` 是什么？为什么是 `Node **`
+
+#### `head` 只是一个普通局部变量
+
+```c
+Node *head = NULL;      // 空链表 = 一个 NULL 指针
+```
+
+它住在 `main` 的栈帧里，类型 `Node*`，值是「第一个节点的地址」。**没有任何魔法**：
+
+```
+main 的栈帧
+┌──────────┬─────────────────┐
+│ 变量      │ 值               │
+├──────────┼─────────────────┤
+│ head     │ 0x…c66020       │
+└──────────┴─────────────────┘
+              │
+              ▼  堆上（每个节点单独 malloc，不连续）
+     ┌────────────────────┐      ┌────────────────────┐
+     │ data = 2           │      │ data = 1           │
+     │ next = 0x…c66040 ──┼─────▶│ next = NULL        │
+     └────────────────────┘      └────────────────────┘
+```
+
+三个要点：
+
+1. **`head` 不是节点**，它只是一张写着地址的「纸条」。纸条丢了整条链就找不回来（内存还在堆上，但没人指向它 → 泄漏）。
+2. **链表能连起来靠的是节点里的 `next`**，不是 `head`。`head` 只是入口。
+3. 从 `NULL` 到有链表，只发生在一行：`*head = p;`。第一次 `push_front` 时写进 `head` 的那个地址，就是整条链的诞生瞬间。
+
+#### 参数永远是「复制」的：想改谁，就传谁的地址
+
+| 你想改的东西 | 传什么 | 参数写成 |
+|---|---|---|
+| 节点里的 `data` / `next` | 节点的地址 | `Node *` |
+| **`main` 里那个 `head` 变量本身** | `head` 的地址 = `&head` | `Node **` |
+
+`push_front` / `push_back` / `free_list` / `reverse_list` 都要让 `main` 的 `head` 指向别处（新节点 / `NULL` / 新的头），所以必须传 `&head`。
+
+**实测对比**（同一调用，两个版本）：
+
+```c
+void push_front_WRONG(Node *head, int value) {   // 错误版：一级指针
+    Node *p = create_node(value);
+    p->next = head;
+    head = p;        // 只改了形参这份副本
+}
+
+void push_front_OK(Node **head, int value) {     // 正确版
+    Node *p = create_node(value);
+    p->next = *head;
+    *head = p;       // 顺着地址改到 main 里那个 head
+}
+```
+
+```
+main 里 head 变量本身住在 0x7ffd161d78e0（这是 &head，类型 Node**）
+
+=== 错误版 ===
+调用前：main 的 head = (nil)
+   [函数内] 收到 head = (nil)，&head（形参自己的地址）= 0x7ffd161d78b8
+   [函数内] 改完之后 head = 0x57e9cdc66020   ← 内部看起来"成功了"
+调用后：main 的 head = (nil)  ← 没变！
+结果: (空)
+
+=== 正确版 ===
+调用前：main 的 head = (nil)
+   [函数内] 收到 head = (nil)，&head（形参自己的地址）= 0x7ffd161d78e0
+调用后：main 的 head = 0x57e9cdc66040  ← 变了！
+结果: 1 -> NULL
+```
+
+看两个地址就懂了：
+
+- 错误版里形参自己住在 `…78b8`，而 `main` 的 `head` 住在 `…78e0` —— **这是两个不同的变量**。新节点 malloc 出来了，地址却写进形参的副本里，函数一返回就丢 → `main` 的 `head` 还是 `NULL`，**内存泄漏**。
+- 正确版里形参 `head` 的**值**就是 `0x7ffd161d78e0`（= `main` 的 `&head`）→ `*head = p;` 顺着一层地址，直接写进 `main` 的 `head`。
+
+**C# 对照**：
+
+```csharp
+void PushFront(ref Node head)   // ← C 里就是 void push_front(Node **head)
+void PushFront(Node head)       // ← C 里就是 void push_front(Node *head)
+```
+
+`Node **` ≈ **`ref Node`**（改引用本身）；`Node *` ≈ 传引用类型的副本（能改 `head.data`、`head.next`，但 `head = 别的节点` 传不出去）。
+
+#### 为什么 `print_list` / `list_len` 用 `Node *` 就够了
+
+```c
+void print_list(Node *head)      // 复制一份 head，够用了
+int  list_len(Node *head)        // 同理
+```
+
+它们**只读** `head` 的值（顺着它往右走），从不写 `head = …`。复制一份完全没问题。
+
+> **口诀：函数里有 `head = ...` 或 `*head = ...` 吗？有 → `Node **`；只是顺着走 → `Node *`。**
+
+### 15.3 结构体自引用
 
 ```c
 typedef struct Node {          // ⚠️ 这个 Node 标签【不能删】
@@ -908,7 +875,7 @@ typedef struct Node {          // ⚠️ 这个 Node 标签【不能删】
 1. 大括号里写 `struct Node *next` ：此刻 `Node` 这个 typedef 名字**还没生效**，只能用 `struct Node`
 2. **`Node` 标签不能删！** 写成 `typedef struct { ... } Node;`（匿名结构体）时，里面的 `struct Node*` 指一个**从未定义的另一个类型** → 报错 `assignment to 'Node *' from incompatible pointer type 'struct Node *'`
 
-### 19.3 四个基本操作
+### 15.4 四个基本操作
 
 ```c
 Node *create_node(int value) {
@@ -960,9 +927,9 @@ void free_list(Node **head) {
 }
 ```
 
-### 19.4 五个必挂钩子
+### 15.5 五个必挂钩子
 
-**① `Node*` 还是 `Node**`？**
+**① `Node*` 还是 `Node**`？**（原理见 15.2）
 
 | 操作 | 参数 | 原因 |
 |------|------|------|
@@ -977,28 +944,53 @@ void free_list(Node **head) {
 
 **⑤ 临时变量不是总需要**：纯粹遍历时 `p = p->next` 就行；只有要 `free` 时才需要先存 next。判断标准：**这一步之后 p 指向的内存还有效吗？**
 
-### 19.5 反转链表（三指针）
+### 15.6 反转链表（三指针）
+
+**为什么要 `Node **`**：反转后头会变（`2 -> 1 -> 3` 变成 `3 -> 1 -> 2`），`main` 的 `head` 必须从「2 的地址」改成「3 的地址」。改 `head` → `Node **`。
+
+**不要想「整条链怎么反过来」，只想「每轮处理一个节点」**。两个变量的含义就是解题全部秘密：
+
+| 变量 | 含义 |
+|---|---|
+| `prev` | **已经反转好**的那段链表的头 |
+| `cur` | **还没处理**的那段链表的头 |
+
+一开始什么都没反转：`prev = NULL`，`cur = *head`（原头）。每轮只做一件事：**把 `cur` 这个节点摘下来，挂到 `prev` 前面**。
 
 ```c
 void reverse_list(Node **head) {
     Node *prev = NULL, *cur = *head;
     while (cur != NULL) {
-        Node *next = cur->next;   // ① 先存下一个
-        cur->next = prev;         // ② 掉头
-        prev = cur;               // ③ prev 前进
-        cur = next;               // ④ cur 前进
+        Node *next = cur->next;   // ① 先记住下一个，否则②之后就找不到了
+        cur->next = prev;         // ② 掉头：挂到已反转段的头部
+        prev = cur;               // ③ prev 前进一格
+        cur = next;               // ④ cur 前进一格
     }
-    *head = prev;
+    *head = prev;                 // 新头是原来的尾巴
 }
 ```
 
+⚠️ **② 会覆盖掉 `cur->next`，所以 ① 必须先执行**——四步顺序不能乱。
+
+**手动跑一遍 `2 -> 1 -> 3 -> NULL`**（拿纸抄一遍，比看十遍代码管用）：
+
+| 轮次 | 开始时 `prev` | 开始时 `cur` | ① `next` | ② `cur->next` | ③ `prev` | ④ `cur` | 链表现状 |
+|---|---|---|---|---|---|---|---|
+| 初始 | NULL | 2 | — | — | — | — | 2→1→3→NULL |
+| 1 | NULL | 2 | 1 | NULL | 2 | 1 | 2→NULL，1→3→NULL |
+| 2 | 2 | 1 | 3 | 2 | 1 | 3 | 1→2→NULL，3→NULL |
+| 3 | 1 | 3 | NULL | 1 | 3 | NULL | 3→1→2→NULL |
+| 结束 | 3 | NULL | — | — | — | — | `*head = prev;` → **3→1→2→NULL** |
+
 ```
-初始：NULL   [1] -> [2] -> [3] -> NULL
-            prev  cur
-结束：      1 <- 2 <- 3   NULL      prev 就是新头
+初始：NULL  [2] -> [1] -> [3] -> NULL
+      prev  cur
+结束：NULL <- [2] <- [1] <- [3]   prev=3
+                          ▲
+                     *head = prev
 ```
 
-### 19.6 按值删除（要处理删头）
+### 15.7 按值删除（要处理删头）
 
 ```c
 int delete_value(Node **head, int value) {
@@ -1028,7 +1020,7 @@ int delete_value(Node **head, int value) {
 }
 ```
 
-### 19.7 快慢指针
+### 15.8 快慢指针
 
 ```c
 Node *find_middle(Node *head) {
@@ -1044,97 +1036,247 @@ Node *find_middle(Node *head) {
 
 ---
 
-## 20. 循环与表达式陷阱
+# 第 3 部分 · 工程、库与调试
 
-### 20.1 `do-while` 至少执行一次
+## 16. 多文件编译与头文件
 
+### 约定：`.h` 放声明，`.c` 放实现
+
+**`math_utils.h`**
 ```c
-int i = 6;
-do { printf("%d", i--); } while (0);   // 输出 6
+#ifndef MATH_UTILS_H      // 头文件保护：防止被重复 include
+#define MATH_UTILS_H
+
+int add(int a, int b);    // 只写声明
+int mul(int a, int b);
+
+#endif
 ```
-判断在**最后**，所以条件一开始就是假，循环体也已经跑了一遍。
 
-### 20.2 `continue` 可能造成死循环
-
+**`math_utils.c`**
 ```c
-int i = 0;
-while (i < 10) {
-    if (i < 1) continue;   // i==0 时一直 continue，i 永远是 0
-    if (i == 5) break;
-    i++;                   // ← 永远执行不到
+#include "math_utils.h"   // 包含自己的头文件，保证声明/实现一致
+
+int add(int a, int b) { return a + b; }
+int mul(int a, int b) { return a * b; }
+```
+
+**`main.c`**
+```c
+#include <stdio.h>
+#include "math_utils.h"
+
+int main(void) {
+    printf("%d\n", add(3, 5));
+    return 0;
 }
 ```
-`continue` 在 `while` 里**只跳回条件判断**，会跳过 `i++`。把 `i++` 写进 `while(...)` 或用 `for` 才安全。
 
-### 20.3 循环结束后循环变量是「越界」的那个值
+**编译**：`gcc main.c math_utils.c -o app`
 
+### 编译 vs 链接（重要区别）
+
+| 问题 | 阶段 | 报错 |
+|------|------|------|
+| 漏了 `.h` | **编译**期 | `fatal error: xxx.h: No such file or directory` |
+| 漏了 `.c` | **链接**期 | `undefined reference to 'add'`（找不到函数**实现**）|
+
+> `#include` 让编译器**认识**函数（有声明即可编译过）；链接器负责把**实现**接起来。两者是不同阶段。
+
+### 头文件保护
 ```c
-int i, j;
-for (i = 0; i < 10; i++) ;      // i = 10（不是 9）
-for (i = 0; i < 2; i++)
-    for (j = 0; j < 3; j++) ;   // j = 3（不是 2）
+#ifndef XXX_H      // 如果没定义过
+#define XXX_H      // 就定义它
+// ... 内容 ...
+#endif
 ```
-只有 `for (int i = ...)`（在括号里声明）时，循环结束 `i` 才**不存在**了。
+或用 `#pragma once`（更简单，广泛支持）。
+
+---
+
+## 17. 文件读写
+
+### 打开与关闭
 
 ```c
-int k = 10;
-while (k--);          // 条件为假时 k 已经减过了 → k = -1
+#include <stdio.h>
+
+FILE *f = fopen("data.txt", "w");     // 打开
+if (f == NULL) {                       // ⚠️ 必须检查！
+    printf("打开失败\n");
+    return 1;
+}
+// ... 读写 ...
+fclose(f);                             // ⚠️ 必须关闭
 ```
 
-### 20.4 负数取模：符号跟着被除数
+**铁律：每次 `fopen` 必须配一次 `fclose`**（不关会泄漏，数据可能没落盘）。可以**复用同一个 `FILE*` 变量**，但每次打开都要单独关闭。
+
+### 打开模式
+
+| 模式 | 含义 |
+|------|------|
+| `"r"` | 只读（文件必须存在）|
+| `"w"` | 只写（**清空**原内容，不存在则创建）|
+| `"a"` | 追加（在末尾接着写）|
+| `"r+"` | 读写 |
+| `"rb"` / `"wb"` | 二进制模式 |
+
+### 读写函数（"f" 前缀 = 带文件参数）
 
 ```c
- 7 % 4   //  3
--7 % 4   // -3    ← 不是 3
--1 % 4   // -1
+fprintf(f, "%s %d\n", name, age);      // 写：和 printf 一样，多一个文件参数
+fscanf(f, "%19s %d", name, &age);      // 读：和 scanf 一样，多一个文件参数
+fgets(line, sizeof(line), f);          // 安全读一行
+fputs("...", f);                       // 写字符串
 ```
-所以若 `i` 可为负数，`i %= 4` 有 **7 种**可能值：`-3 -2 -1 0 1 2 3`。
 
-### 20.5 复合赋值是右结合
+- `fscanf` 返回成功读到的个数（`== 2` 表示成功读了两个）
+- `fgets` 读到文件末尾或出错返回 `NULL`（`while (fgets(...) != NULL)`）
 
-```c
-int a = 10;
-a += a *= a;        // 先 a *= a → 100，再 a += 100 → 200
+### 路径是相对"当前目录"
+`fopen("data.txt", ...)` 找的是**运行程序时所在目录**下的文件，不是源文件所在目录。
+
+---
+
+## 18. 常用库函数速查
+
+### `<stdio.h>`
+| 函数 | 作用 |
+|------|------|
+| `printf(fmt, ...)` | 格式化输出 |
+| `scanf(fmt, ...)` | 格式化输入 |
+| `fgets(buf, n, stdin)` | 安全读一行 |
+| `fopen` / `fclose` | 打开/关闭文件（第 9 课）|
+| `fprintf` / `fscanf` | 文件读写（第 9 课）|
+
+### `<string.h>`
+| 函数 | 作用 | C# 对应 |
+|------|------|---------|
+| `strlen(s)` | 长度（不含 `\0`）| `s.Length` |
+| `strcpy(dst, src)` | 复制 | `b = a` |
+| `strcmp(a, b)` | 比较，相等返回 0 | `a.CompareTo(b)` |
+| `strcat(dst, src)` | 拼接 | `a + b` |
+| `strchr(s, c)` | 找字符 | `IndexOf` |
+
+### `<stdlib.h>`
+| 函数 | 作用 |
+|------|------|
+| `malloc` / `free` | 动态内存（第 8 课）|
+| `atoi` / `atof` | 字符串转数字 |
+| `abs` | 绝对值 |
+| `rand` / `srand` | 随机数 |
+
+### `<math.h>`
+
+| 函数 | 作用 | 例子 |
+|------|------|------|
+| `sqrt(x)` | 平方根 | `sqrt(16)` = 4.0 |
+| `pow(x,y)` | x 的 y 次方 | `pow(2,10)` = 1024 |
+| `fabs(x)` | 浮点绝对值 | `fabs(-3.5)` = 3.5 |
+| `ceil(x)` | 向上取整 | `ceil(3.2)` = 4 |
+| `floor(x)` | 向下取整 | `floor(3.8)` = 3 |
+| `round(x)` | 四舍五入 | `round(3.5)` = 4 |
+| `fmod(x,y)` | 浮点取余 | `fmod(7.5,2)` = 1.5 |
+| `log(x)` / `log10(x)` | 自然对数 / 以10为底 | `log10(1000)` = 3 |
+| `exp(x)` | e 的 x 次方 | `exp(1)` = 2.718 |
+| `sin/cos/tan(x)` | 三角函数（弧度）| |
+
+⚠️ `abs` 是 `<stdlib.h>` 的**整数**绝对值，`fabs` 才是 `<math.h>` 的**浮点**绝对值。
+> Linux 下编译需加 `-lm`：`gcc a.c -o a -lm`。
+
+---
+
+## 19. 调试与常见崩溃
+
+### Segmentation fault（段错误）
+
+程序访问了"不该访问的内存"，被操作系统击毙。**没有异常、没有提示，直接死**。
+
+| 原因 | 例子 |
+|------|------|
+| 解引用空指针 | `int *p = NULL; *p = 5;` |
+| 野指针（未初始化）| `int *p; *p = 5;` |
+| 数组越界 | `arr[100000] = 5;` |
+| free 之后再用 | `free(p); *p = 5;` |
+| 改只读字符串字面量 | `char *s = "hi"; s[0] = 'H';` |
+| 无限递归（栈溢出）| 函数无限自调 |
+| `fopen` 返回 NULL 未检查就 `fgets` | `fgets(..., NULL);` |
+
+退出码 `139` = `128 + 11`（信号 `SIGSEGV`）。
+
+### 用 AddressSanitizer 精确定位（强烈推荐）
+
+```bash
+gcc -g -fsanitize=address 文件.c -o 输出 -Wall -Wextra
+./输出
 ```
-> 严格说这是**未定义行为**（同一表达式里多次改同一变量），gcc 会警告，但考试给固定答案。
 
-### 20.6 短路会跳过副作用
+它会打印**出错文件与行号**，还能抓内存泄漏、越界、use-after-free：
 
-```c
-int x = 5, y = 7, z = 8;
-z += x++ || y++ || ++z;    // x++ 为真 → 后面全不执行
-// x=6, y=7, z=9
 ```
-> `&&` / `||` 的结果只有 **0 / 1**，所以 `x && 1` ≡ `x != 0`（不是 `x == 1`）。
-
-### 20.7 悬空 else（看花括号，不看缩进）
-
-```c
-if (a < b)
-    if (b < 0) c = 0;
-    else c++;          // ← 这个 else 配【内层】if
-```
-> 外层为假时整个 if 语句被跳过（c 不变），别以为会走 else。
-
-### 20.8 `if(cond);` 的分号是空语句
-
-```c
-if (x > 0);        // if 体 = 空语句
-    y = 1;         // 这行【总是】执行
-
-if (x > 0)
-    y = 1;;        // 多写分号 → else 找不到配对 → 编译错误
-else
-    y = 2;
+==ERROR: AddressSanitizer: SEGV on unknown address 0x000000000000
+    #0 ... in main /tmp/s1.c:4      ← 就是这一行
 ```
 
 ---
 
-## 21. 考试题型与程序题模板
+# 第 4 部分 · 复习与速查
+
+## 20. 常见坑总结
+
+1. `printf` 第一个参数必须是格式串，不能直接传变量
+2. `scanf` 格式串**不能写提示文字**；读普通变量**要加 `&`**
+3. 漏 `&` → 程序崩溃/诡异行为，编译器不一定报错
+4. 数组**越界不报错**（未定义行为）
+5. 数组不能 `=` 赋值、不能用 `==` 比较（要用 `strcpy`/`strcmp`）
+6. `sizeof` / `strlen` 返回 `size_t`，打印用 `%zu`
+7. 局部变量**不初始化 = 垃圾值**
+8. **整数溢出**不报错，会绕回
+9. **除以零**直接崩溃（不是异常）
+10. `switch` 不写 `break` 会"贯穿"
+11. 整数除法会**截断**小数
+12. 传数组给函数会**退化成指针**，`sizeof` 失真，必须另传长度
+13. `char *s = "字面量"` 是**只读的**，不能改
+14. `.gitignore` 不支持行尾注释；已跟踪文件要 `git rm --cached`
+15. `fopen` 之后**必须检查 NULL**，否则 `fgets`/`fprintf` → 段错误
+16. `scanf` 读普通变量/成员要 `&`；`printf` 要值不要 `&`（别搞反）
+17. `malloc` 用完必须 `free`；越界写堆内存会破坏数据 / 崩溃
+18. `%s` 读字符串不加宽度会溢出 → 用 `%19s`（数组容量 - 1）
+19. 段错误没有提示 → 用 `gcc -g -fsanitize=address` 定位行号
+
+---
+
+## 21. C# → C 对照表
+
+| C# | C |
+|----|----|
+| `using System;` | `#include <stdio.h>`（机制不同：粘贴）|
+| `class` / 方法 | 只有函数（顶层）|
+| `static void Main()` | `int main(void)` |
+| `Console.WriteLine` | `printf(...\n)` |
+| `Console.ReadLine` + `Parse` | `scanf` / `fgets` + `atoi` |
+| `string`（不可变对象）| `char[]` + `\0`（可变）|
+| `bool` | 用 `int`（0 假，非 0 真）|
+| `int`（永远 4 字节）| `int`（大小不保证）|
+| `List<int>` | `int*` + `malloc` + 手动记长度 |
+| `ref` 参数 | 传指针 `&` / `*` |
+| 委托 | 函数指针 |
+| 泛型 | 无（`void*` / 宏）|
+| 异常 | 返回错误码 / `errno` |
+| GC 自动回收 | `malloc` / `free` 手动管理 |
+| 数组带边界检查 | 无边界检查 |
+| `class`（引用类型，有方法）| `struct`（值类型，只有数据；方法用函数实现）|
+| `new Student()` | `Student s;`（栈）或 `malloc`（堆）|
+| `File.ReadAllText` | `fopen` + `fgets` + `fclose` |
+
+---
+
+## 22. 考试题型与程序题模板
 
 > 期中卷范围只到「控制流」（变量/类型、运算符、`scanf`/`printf`、`if`/`switch`），但坑密度极高
 
-### 21.1 `scanf` 格式串里的字符分两类
+### 22.1 `scanf` 格式串里的字符分两类
 
 | 格式串里写的 | 输入要求 |
 |---|---|
@@ -1148,7 +1290,7 @@ scanf("a=%d,b=%d,c=%d", &a, &b, &c);
 // 1,3,2        ❌  少了 a= b= c=
 ```
 
-### 21.2 输出格式速查
+### 22.2 输出格式速查
 
 | 写法 | 效果 |
 |------|------|
@@ -1158,7 +1300,7 @@ scanf("a=%d,b=%d,c=%d", &a, &b, &c);
 | `%5.2f` | 宽 5，2 位小数 |
 | `%.2lf` | `printf` 里与 `%.2f` 等价（`l` 可省）；但 `scanf` 读 `double` **必须** `%lf` |
 
-### 21.3 四个高频程序题模板
+### 22.3 四个高频程序题模板
 
 **模板 1 · 公式类（华氏 → 摄氏）**
 ```c
@@ -1193,7 +1335,7 @@ else                                        printf("NO\n");
 ```
 > 「同时」用 `&&`；负数、0 也能被整除（`0%3==0` 成立）
 
-### 21.4 提交前自查清单
+### 22.4 提交前自查清单
 
 1. `scanf` 读 `double` 用 `%lf`，普通变量都带 `&`，读字符串/数组**不带** `&`
 2. 输出小数位数对吗？`%.2f` 有没有漏
@@ -1203,4 +1345,3 @@ else                                        printf("NO\n");
 6. 多分支的边界（`<=` 还是 `<`）跟题目一致吗
 7. `switch` 的每个 case 都有 `break` 吗（除非故意贯穿）
 8. 除以零、数组越界、`malloc` 后判 `NULL` —— 上机时最容易在这崩
-

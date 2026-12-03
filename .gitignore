@@ -49,3 +49,6 @@ notes/期中测试题-原文.txt
 *.swp
 *~
 .DS_Store
+
+# ---------- 可执行文件（无扩展名，逐个点名） ----------
+lessons/**/list_reverse
