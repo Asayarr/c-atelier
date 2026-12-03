@@ -1,7 +1,7 @@
 # C 语言学习笔记
 
-> 基于 C# 基础快速上手 C —— 整理自第 1~9 课
-> 配套练习文件：`hello.c` `int_demo.c` `ex1.c` ~ `ex16.c` `myutils.*` `proj1/*`
+> 基于 C# 基础快速上手 C —— 整理自第 1~12 课
+> 考试向速查另见 `八股文.md`
 
 ---
 
@@ -25,6 +25,10 @@
 15. [常用库函数速查](#15-常用库函数速查)
 16. [常见坑总结](#16-常见坑总结)
 17. [C# → C 对照表](#17-c--c-对照表)
+18. [指针进阶](#18-指针进阶)
+19. [链表](#19-链表)
+20. [循环与表达式陷阱](#20-循环与表达式陷阱)
+21. [考试题型与程序题模板](#21-考试题型与程序题模板)
 
 ---
 
@@ -758,4 +762,445 @@ gcc -g -fsanitize=address 文件.c -o 输出 -Wall -Wextra
 | `class`（引用类型，有方法）| `struct`（值类型，只有数据；方法用函数实现）|
 | `new Student()` | `Student s;`（栈）或 `malloc`（堆）|
 | `File.ReadAllText` | `fopen` + `fgets` + `fclose` |
+
+---
+
+## 18. 指针进阶
+
+### 18.1 二级指针（指向指针的指针）
+
+```c
+int a = 42;
+int *p = &a;        // 一级指针：p 存 a 的地址
+int **pp = &p;      // 二级指针：pp 存 p 的地址
+
+*pp;                // == p      （顺着 pp 找到 p）
+**pp;               // == 42     （再解一层 = a）
+```
+
+| 表达式 | 类型 | 值 |
+|--------|------|-----|
+| `a` | `int` | 42 |
+| `p` | `int *` | &a |
+| `pp` | `int **` | &p |
+| `*pp` | `int *` | &a（等于 p）|
+| `**pp` | `int` | 42（等于 a）|
+
+**为什么需要二级指针？** 因为函数要改**调用者的指针本身**（和 `swap` 要改外部变量同理，只是升了一级）：
+
+```c
+// 在函数里给调用者的指针分配内存
+void fill(int **pp, int n, int val) {
+    *pp = malloc(n * sizeof(int));   // ⚠️ 是 *pp = malloc，不是 pp = malloc
+    if (*pp == NULL) return;
+    for (int i = 0; i < n; i++) (*pp)[i] = val;
+}
+
+int *arr = NULL;
+fill(&arr, 5, 7);        // 传二级指针：&arr
+free(arr);
+```
+
+⚠️ 常见错误：
+```c
+void fill(int **pp, int n) {
+    int *tmp = malloc(n * sizeof(int));   // ❌ 只改了局部变量 tmp
+    int *pp2 = malloc(n * sizeof(int));   // ❌ 参数重名/改形参，都传不出去
+}
+```
+一定要写 `*pp = malloc(...)`。
+
+> 对应 C#：`Node **head` ≈ **`ref Node head`**（改引用本身）；`Node *head` ≈ 传引用类型的副本（只能改对象内部字段）。
+
+### 18.2 指针数组 vs 数组指针（最容易混的一对）
+
+```c
+int *arr[5];        // 指针数组：数组里装 5 个 int*   → sizeof(arr) = 40（5 × 8）
+int (*p)[5];        // 数组指针：一个指针，指向 int[5]  → sizeof(p) = 8
+```
+
+| | `int *a[5]`（指针数组）| `int (*p)[5]`（数组指针）|
+|---|---|---|
+| 本质 | 5 个元素的数组，元素是 `int*` | 1 个指针，指向「5 个 int 的数组」|
+| `sizeof` | 40（64 位）| 8 |
+| `+1` 移动 | 一个指针（8 字节）| 一整行（20 字节）|
+| 典型用途 | 字符串数组、`argv` | 二维数组传参、行操作 |
+
+**看括号**：`[]` 比 `*` 优先级高，所以 `int *a[5]` 就是 `int *(a[5])`（数组）；加括号强制先看 `*`，`int (*p)[5]` 才是指针。
+
+```c
+// 二维数组传参：必须用「数组指针」，不能写成 int **
+void print_matrix(int (*m)[3], int rows) {
+    for (int i = 0; i < rows; i++)
+        for (int j = 0; j < 3; j++)
+            printf("%d", m[i][j]);
+}
+
+int mat[2][3] = {{1,2,3},{4,5,6}};
+print_matrix(mat, 2);
+```
+
+### 18.3 函数指针
+
+```c
+int add(int a, int b) { return a + b; }
+int sub(int a, int b) { return a - b; }
+
+int (*fp)(int, int) = add;    // 声明：fp 是「指向函数的指针」
+fp(3, 5);                     // 8    （两种调用都行）
+(*fp)(3, 5);                  // 8
+
+fp = sub;                     // 换一个函数
+```
+
+**函数指针数组（做菜单分发）**：
+```c
+int (*ops[4])(int, int) = {add, sub, mul, divide};
+
+int choice;
+scanf("%d", &choice);
+if (choice < 1 || choice > 4) { printf("无效\n"); return 1; }   // ⚠️ 一定要查范围
+if (choice == 4 && y == 0)   { printf("除数不能为 0\n"); return 1; }
+printf("%d", ops[choice - 1](x, y));
+```
+
+**回调函数（qsort）**：
+```c
+int cmp_asc(const void *a, const void *b) {
+    return *(const int *)a - *(const int *)b;   // 升序；b-a 就是降序
+}
+
+int a[] = {3, 1, 2};
+qsort(a, 3, sizeof(int), cmp_asc);   // <stdlib.h>
+```
+> 比较函数**必须**是 `int cmp(const void*, const void*)` 这个签名，先强转再取值。
+
+**用 typedef 给函数指针起名（可读性大提升）**：
+```c
+typedef int (*BinOp)(int, int);
+BinOp fp = add;
+BinOp ops[4] = {add, sub, mul, divide};
+```
+
+---
+
+## 19. 链表
+
+### 19.1 为什么需要链表
+
+| | 数组 `int a[5]` | 链表 |
+|---|---|---|
+| 内存 | 一块**连续**内存 | 每个节点单独 `malloc`，**散落**在堆上 |
+| 访问第 n 个 | `a[n]` 一步 O(1) | 从头 `next` 走 n 步 O(n) |
+| 中间插入/删除 | 后面全部搬家 O(n) | 改两个指针 O(1) |
+| 容量 | 固定（或 `realloc`）| 想加就加 |
+
+### 19.2 结构体自引用
+
+```c
+typedef struct Node {          // ⚠️ 这个 Node 标签【不能删】
+    int data;
+    struct Node *next;         // 这里必须写 struct Node*
+} Node;
+```
+
+**两个必须理解的点**：
+1. 大括号里写 `struct Node *next` ：此刻 `Node` 这个 typedef 名字**还没生效**，只能用 `struct Node`
+2. **`Node` 标签不能删！** 写成 `typedef struct { ... } Node;`（匿名结构体）时，里面的 `struct Node*` 指一个**从未定义的另一个类型** → 报错 `assignment to 'Node *' from incompatible pointer type 'struct Node *'`
+
+### 19.3 四个基本操作
+
+```c
+Node *create_node(int value) {
+    Node *p = malloc(sizeof(Node));
+    if (p == NULL) { printf("分配失败\n"); exit(1); }
+    p->data = value;
+    p->next = NULL;
+    return p;
+}
+
+// 头插 O(1)：要改外面的 head 指针本身 → Node**
+void push_front(Node **head, int value) {
+    Node *p = create_node(value);
+    p->next = *head;
+    *head = p;
+}
+
+// 尾插 O(n)：注意要【停在最后一个节点】，不是走到 NULL
+void push_back(Node **head, int value) {
+    Node *p = create_node(value);
+    if (*head == NULL) { *head = p; return; }   // 空链表特判
+    Node *cur = *head;
+    while (cur->next != NULL) cur = cur->next;  // ⚠️ 是 cur->next != NULL
+    cur->next = p;
+}
+
+// 遍历
+void print_list(Node *head) {
+    for (Node *p = head; p != NULL; p = p->next)
+        printf("%d -> ", p->data);
+    printf("NULL\n");
+}
+
+int list_len(Node *head) {                      // 只读，传 Node* 就够
+    int n = 0;
+    for (Node *p = head; p != NULL; p = p->next) n++;
+    return n;
+}
+
+// 释放：必须先存 next 再 free
+void free_list(Node **head) {
+    Node *p = *head;
+    while (p != NULL) {
+        Node *next = p->next;    // ⚠️ free 之后就再也读不到 p->next 了
+        free(p);
+        p = next;
+    }
+    *head = NULL;
+}
+```
+
+### 19.4 五个必挂钩子
+
+**① `Node*` 还是 `Node**`？**
+
+| 操作 | 参数 | 原因 |
+|------|------|------|
+| 遍历/求长度（只读）| `Node *head` | 不改 head 本身 |
+| 头插/尾插/删除/反转 | `Node **head` | 要改 head 指向谁 |
+
+**② 尾插的循环条件**：`while (cur->next != NULL)`。写成 `while (cur != NULL)` 会让 cur 变成 NULL，再 `cur->next = p` → 访问地址 `0x8` → **段错误**。
+
+**③ 空链表要特判**：`*head == NULL` 时 `cur->next` 直接崩。
+
+**④ `free` 前先存 `next`**：`free` 之后那块内存不归你了，再读 `p->next` 是 use-after-free（ASan 会报）。
+
+**⑤ 临时变量不是总需要**：纯粹遍历时 `p = p->next` 就行；只有要 `free` 时才需要先存 next。判断标准：**这一步之后 p 指向的内存还有效吗？**
+
+### 19.5 反转链表（三指针）
+
+```c
+void reverse_list(Node **head) {
+    Node *prev = NULL, *cur = *head;
+    while (cur != NULL) {
+        Node *next = cur->next;   // ① 先存下一个
+        cur->next = prev;         // ② 掉头
+        prev = cur;               // ③ prev 前进
+        cur = next;               // ④ cur 前进
+    }
+    *head = prev;
+}
+```
+
+```
+初始：NULL   [1] -> [2] -> [3] -> NULL
+            prev  cur
+结束：      1 <- 2 <- 3   NULL      prev 就是新头
+```
+
+### 19.6 按值删除（要处理删头）
+
+```c
+int delete_value(Node **head, int value) {
+    int deleted = 0;
+
+    // ① 头部可能连续多个都要删 → while，不是 if
+    while (*head != NULL && (*head)->data == value) {
+        Node *t = *head;
+        *head = t->next;
+        free(t);
+        deleted++;
+    }
+
+    // ② 中间/尾部：需要 prev
+    Node *cur = *head;
+    while (cur != NULL && cur->next != NULL) {
+        if (cur->next->data == value) {
+            Node *t = cur->next;
+            cur->next = t->next;
+            free(t);
+            deleted++;
+        } else {
+            cur = cur->next;   // ⚠️ 删了就不动 cur，否则会跳过节点
+        }
+    }
+    return deleted;
+}
+```
+
+### 19.7 快慢指针
+
+```c
+Node *find_middle(Node *head) {
+    Node *slow = head, *fast = head;
+    while (fast != NULL && fast->next != NULL) {
+        slow = slow->next;          // 每次 1 步
+        fast = fast->next->next;    // 每次 2 步
+    }
+    return slow;
+}
+```
+> 同一个套路还能做：判断有无环（快慢相遇即有环）、找倒数第 k 个、判回文。
+
+---
+
+## 20. 循环与表达式陷阱
+
+### 20.1 `do-while` 至少执行一次
+
+```c
+int i = 6;
+do { printf("%d", i--); } while (0);   // 输出 6
+```
+判断在**最后**，所以条件一开始就是假，循环体也已经跑了一遍。
+
+### 20.2 `continue` 可能造成死循环
+
+```c
+int i = 0;
+while (i < 10) {
+    if (i < 1) continue;   // i==0 时一直 continue，i 永远是 0
+    if (i == 5) break;
+    i++;                   // ← 永远执行不到
+}
+```
+`continue` 在 `while` 里**只跳回条件判断**，会跳过 `i++`。把 `i++` 写进 `while(...)` 或用 `for` 才安全。
+
+### 20.3 循环结束后循环变量是「越界」的那个值
+
+```c
+int i, j;
+for (i = 0; i < 10; i++) ;      // i = 10（不是 9）
+for (i = 0; i < 2; i++)
+    for (j = 0; j < 3; j++) ;   // j = 3（不是 2）
+```
+只有 `for (int i = ...)`（在括号里声明）时，循环结束 `i` 才**不存在**了。
+
+```c
+int k = 10;
+while (k--);          // 条件为假时 k 已经减过了 → k = -1
+```
+
+### 20.4 负数取模：符号跟着被除数
+
+```c
+ 7 % 4   //  3
+-7 % 4   // -3    ← 不是 3
+-1 % 4   // -1
+```
+所以若 `i` 可为负数，`i %= 4` 有 **7 种**可能值：`-3 -2 -1 0 1 2 3`。
+
+### 20.5 复合赋值是右结合
+
+```c
+int a = 10;
+a += a *= a;        // 先 a *= a → 100，再 a += 100 → 200
+```
+> 严格说这是**未定义行为**（同一表达式里多次改同一变量），gcc 会警告，但考试给固定答案。
+
+### 20.6 短路会跳过副作用
+
+```c
+int x = 5, y = 7, z = 8;
+z += x++ || y++ || ++z;    // x++ 为真 → 后面全不执行
+// x=6, y=7, z=9
+```
+> `&&` / `||` 的结果只有 **0 / 1**，所以 `x && 1` ≡ `x != 0`（不是 `x == 1`）。
+
+### 20.7 悬空 else（看花括号，不看缩进）
+
+```c
+if (a < b)
+    if (b < 0) c = 0;
+    else c++;          // ← 这个 else 配【内层】if
+```
+> 外层为假时整个 if 语句被跳过（c 不变），别以为会走 else。
+
+### 20.8 `if(cond);` 的分号是空语句
+
+```c
+if (x > 0);        // if 体 = 空语句
+    y = 1;         // 这行【总是】执行
+
+if (x > 0)
+    y = 1;;        // 多写分号 → else 找不到配对 → 编译错误
+else
+    y = 2;
+```
+
+---
+
+## 21. 考试题型与程序题模板
+
+> 期中卷范围只到「控制流」（变量/类型、运算符、`scanf`/`printf`、`if`/`switch`），但坑密度极高
+
+### 21.1 `scanf` 格式串里的字符分两类
+
+| 格式串里写的 | 输入要求 |
+|---|---|
+| **空白字符**（空格、`\t`、`\n`）| 匹配输入中**任意数量**的空白（含 0 个）|
+| **非空白字符**（`,` `-` `(` `)` `=` `:`）| 输入里必须**一个一个精确对上** |
+
+```c
+scanf("a=%d,b=%d,c=%d", &a, &b, &c);
+// 必须输入： a=1,b=3,c=2
+// a=1 b=3 c=2  ❌  逗号不能换成空格
+// 1,3,2        ❌  少了 a= b= c=
+```
+
+### 21.2 输出格式速查
+
+| 写法 | 效果 |
+|------|------|
+| `%.2f` | 保留 2 位小数（四舍五入）|
+| `%03d` | 宽 3，**前面补 0**（`%3d` 是补空格）|
+| `%04d` | 宽 4，补 0 |
+| `%5.2f` | 宽 5，2 位小数 |
+| `%.2lf` | `printf` 里与 `%.2f` 等价（`l` 可省）；但 `scanf` 读 `double` **必须** `%lf` |
+
+### 21.3 四个高频程序题模板
+
+**模板 1 · 公式类（华氏 → 摄氏）**
+```c
+double F, C;
+scanf("%lf", &F);
+C = 5.0 / 9 * (F - 32);     // ⚠️ 5.0/9，写 5/9 结果恒为 0
+printf("摄氏温度为%.2f\n", C);
+```
+
+**模板 2 · 带固定字符的输入 + 补零输出（电话号码）**
+```c
+int a, b, c;
+scanf("(%d)%d-%d", &a, &b, &c);      // 输入：(404)017-6900
+printf("%03d.%03d.%04d\n", a, b, c); // 输出：404.017.6900
+```
+
+**模板 3 · 分段累进（算税）**
+```c
+double tax;
+if (income <= 800)        tax = 0;
+else if (income <= 1200)  tax = (income - 800) * 0.05;
+else if (income <= 2000)  tax = (income - 1200) * 0.08 + 400 * 0.05;
+else                      tax = (income - 2000) * 0.2 + 800 * 0.08 + 400 * 0.05;
+printf("%.2f\n", tax);
+```
+> 分段**累进**：每一档只对超出部分计税，前面的档要加起来。收入 8345 → 1353.00
+
+**模板 4 · 整除条件**
+```c
+if (n % 3 == 0 && n % 5 == 0 && n % 7 == 0) printf("YES\n");
+else                                        printf("NO\n");
+```
+> 「同时」用 `&&`；负数、0 也能被整除（`0%3==0` 成立）
+
+### 21.4 提交前自查清单
+
+1. `scanf` 读 `double` 用 `%lf`，普通变量都带 `&`，读字符串/数组**不带** `&`
+2. 输出小数位数对吗？`%.2f` 有没有漏
+3. 题目要求的固定文字（`摄氏温度为`）有没有一字不差
+4. 补零用 `%03d` 而不是 `%3d`
+5. 整数除法是否写成了 `5/9`（要 `5.0/9`）
+6. 多分支的边界（`<=` 还是 `<`）跟题目一致吗
+7. `switch` 的每个 case 都有 `break` 吗（除非故意贯穿）
+8. 除以零、数组越界、`malloc` 后判 `NULL` —— 上机时最容易在这崩
 

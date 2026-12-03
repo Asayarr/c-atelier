@@ -28,6 +28,7 @@ lessons/**/pa_1
 lessons/**/pa_2
 lessons/**/ptr_ex
 lessons/**/calc
+lessons/**/list_basic
 projects/**/calc_app
 projects/**/contacts
 
@@ -39,6 +40,8 @@ problem/*
 
 # ---------- 个人学习文档（不想提交到仓库）----------
 notes/八股文.md
+# 期中卷原文（完整试卷+答案，期末前可再做一遍自测）
+notes/期中测试题-原文.txt
 
 # ---------- 编辑器 / 操作系统 ----------
 # 想保留 VS Code 配置就删掉下面这行

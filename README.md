@@ -15,8 +15,8 @@ git pull        # 有更新就拉一下
 c-learning/
 ├── README.md              ← 你在这里
 ├── notes/                 ← 笔记
-│   ├── C语言笔记.md        系统学习笔记（第 0~17 章）
-│   └── 八股文.md           期末复习 Q&A + 例题（45 题 + 28 例）
+│   ├── C语言笔记.md        系统学习笔记（第 0~21 章）
+│   └── 八股文.md           期末复习 Q&A + 例题（45 题 + 33 例）
 ├── lessons/               ← 按课分的练习（每一课的 .c 都在这里）
 │   ├── 01-basics/         环境 / printf / 变量类型 / scanf
 │   ├── 02-pointers/       指针基础、& 与 *、传值 vs 传指针
@@ -26,7 +26,8 @@ c-learning/
 │   ├── 06-structs/        结构体、typedef、-> 运算符
 │   ├── 07-malloc/         malloc / calloc / realloc / free
 │   ├── 08-files/          fopen / fprintf / fgets / fclose
-│   └── 09-pointer-advanced/  二级指针、指针数组 vs 数组指针、函数指针
+│   ├── 09-pointer-advanced/  二级指针、指针数组 vs 数组指针、函数指针
+│   └── 10-linkedlist/    链表：头插 / 尾插 / 遍历 / 反转 / 释放
 ├── projects/              ← 综合项目
 │   ├── contacts/          通讯录（增删查改 + 文件持久化）
 │   └── proj1/             多文件计算器（add / sub）
@@ -96,6 +97,7 @@ gcc -Wall calc.c -o calc -lm
 | 8 | 动态内存 | 每次 `malloc` 要有对应的 `free` |
 | 9 | 文件 | `fopen` **必须**判 `NULL` |
 | 10 | 指针进阶 | `int *a[5]` 和 `int (*p)[5]` 完全不同 |
+| 11 | 链表 | 要改外部指针必须传 `Node **` |
 
 ---
 
