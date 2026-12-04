@@ -107,24 +107,36 @@ void reverse_list(Node **head) {
 // ============================================================
 int delete_value(Node **head, int value) {
     // TODO
-    Node *p = *head;
-    while (p->data == value && *head != NULL)
+    if (head == NULL || *head == NULL)
+        return 0;
+
+    int deleted = 0;
+    while (*head != NULL && (*head)->data == value)
     {
-        *head = p->next;
-        free(p);
-        p = *head;
+        Node *dead = *head;
+        *head = dead->next;
+        free(dead);
+        deleted++;
     }
 
-    while(p != NULL && p->next != NULL){
-        if(p->next->data == value){
-            p->next = p->next->next;
+    Node *prev = *head;
+    while (prev != NULL && prev->next != NULL)
+    {
+        if (prev->next->data == value)
+        {
+            Node *dead = prev->next;
+            prev->next = dead->next; // 跨过去
+            free(dead);
+            deleted++;
+            // 删完 prev 不动：下一个节点可能也要删
+        }
+        else
+        {
+            prev = prev->next; // 没删才前进
         }
     }
+    return deleted;
 
-
-    (void)head;
-    (void)value;
-    return 0;
 }
 
 // ============================================================
@@ -139,9 +151,16 @@ int delete_value(Node **head, int value) {
 // ============================================================
 Node *find_middle(Node *head) {
     // TODO
-    (void)head;
-    return NULL;
+    Node *fast = head;
+    Node *slow = head;
+    while (fast != NULL && fast->next != NULL)
+    {
+        slow = slow->next;
+        fast = fast->next->next;
+    }
+    return slow;
 }
+
 
 // ---------- 测试（不要改）----------
 

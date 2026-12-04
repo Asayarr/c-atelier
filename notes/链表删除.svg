@@ -16,7 +16,7 @@
 <text x="88.0" y="172.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="10.5" fill="#9A9287" letter-spacing="0.06em">CASE 1</text>
 <text x="150.0" y="172.0" font-family="'Noto Serif SC','Source Han Serif SC',SimSun,serif" font-size="16.5" fill="#232019" font-weight="600">删头节点</text>
 <text x="234.0" y="172.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6E675C">它没有前驱，只能把 head 自己往后挪</text>
-<text x="88.0" y="168.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之前</text>
+<text x="88.0" y="242.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之前</text>
 <rect x="190" y="212" width="96" height="52" rx="2" fill="#FCF2EE" stroke="#B2452F" stroke-width="1.3"/>
 <line x1="256" y1="212" x2="256" y2="264" stroke="#B2452F" stroke-width="0.9" opacity="0.45"/>
 <text x="223.0" y="244.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="17" fill="#B2452F" text-anchor="middle">1</text>
@@ -39,7 +39,7 @@
 <text x="238.0" y="282.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.6" fill="#B2452F" text-anchor="middle" letter-spacing="0.02em">要删</text>
 <text x="190.0" y="304.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="12.5" fill="#232019" font-weight="bold">*head = (*head)-&gt;next;  free(old);</text>
 <text x="443.8" y="304.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.8" fill="#6E675C">先存下旧头的 next 再 free</text>
-<text x="88.0" y="304.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之后</text>
+<text x="88.0" y="378.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之后</text>
 <rect x="190" y="348" width="96" height="52" rx="2" fill="#FBF9F4" stroke="#9A9287" stroke-width="1" stroke-dasharray="6 5"/>
 <line x1="256" y1="348" x2="256" y2="400" stroke="#9A9287" stroke-width="0.9" opacity="0.45"/>
 <text x="223.0" y="380.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="17" fill="#9A9287" text-anchor="middle">1</text>
@@ -64,7 +64,7 @@
 <text x="88.0" y="494.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="10.5" fill="#9A9287" letter-spacing="0.06em">CASE 2</text>
 <text x="150.0" y="494.0" font-family="'Noto Serif SC','Source Han Serif SC',SimSun,serif" font-size="16.5" fill="#232019" font-weight="600">连续多个头节点都要删</text>
 <text x="333.0" y="494.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6E675C">所以是 while，不是 if</text>
-<text x="88.0" y="490.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之前</text>
+<text x="88.0" y="564.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之前</text>
 <rect x="190" y="534" width="96" height="52" rx="2" fill="#FCF2EE" stroke="#B2452F" stroke-width="1.3"/>
 <line x1="256" y1="534" x2="256" y2="586" stroke="#B2452F" stroke-width="0.9" opacity="0.45"/>
 <text x="223.0" y="566.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="17" fill="#B2452F" text-anchor="middle">3</text>
@@ -92,7 +92,7 @@
 <text x="388.0" y="604.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.6" fill="#B2452F" text-anchor="middle" letter-spacing="0.02em">要删 ×3</text>
 <text x="190.0" y="626.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="12.5" fill="#232019" font-weight="bold">while (*head &amp;&amp; (*head)-&gt;data == v)</text>
 <text x="450.6" y="626.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.8" fill="#6E675C">循环到 head 不再命中为止</text>
-<text x="88.0" y="626.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之后</text>
+<text x="88.0" y="700.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之后</text>
 <rect x="190" y="670" width="96" height="52" rx="2" fill="#FBF9F4" stroke="#9A9287" stroke-width="1" stroke-dasharray="6 5"/>
 <line x1="256" y1="670" x2="256" y2="722" stroke="#9A9287" stroke-width="0.9" opacity="0.45"/>
 <text x="223.0" y="702.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="17" fill="#9A9287" text-anchor="middle">3</text>
@@ -120,7 +120,7 @@
 <text x="88.0" y="816.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="10.5" fill="#9A9287" letter-spacing="0.06em">CASE 3</text>
 <text x="150.0" y="816.0" font-family="'Noto Serif SC','Source Han Serif SC',SimSun,serif" font-size="16.5" fill="#232019" font-weight="600">删中间或尾部</text>
 <text x="267.0" y="816.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6E675C">改「前驱」的 next，跳过它</text>
-<text x="88.0" y="812.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之前</text>
+<text x="88.0" y="886.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之前</text>
 <rect x="190" y="856" width="96" height="52" rx="2" fill="#FFFFFF" stroke="#232019" stroke-width="1.1"/>
 <line x1="256" y1="856" x2="256" y2="908" stroke="#232019" stroke-width="0.9" opacity="0.45"/>
 <text x="223.0" y="888.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="17" fill="#232019" text-anchor="middle">1</text>
@@ -148,7 +148,7 @@
 <text x="538.0" y="926.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.6" fill="#B2452F" text-anchor="middle" letter-spacing="0.02em">dead</text>
 <text x="190.0" y="948.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="12.5" fill="#232019" font-weight="bold">cur-&gt;next = dead-&gt;next;  free(dead);</text>
 <text x="457.5" y="948.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="11.8" fill="#6E675C">dead 先存好，再让前驱跳过它</text>
-<text x="88.0" y="948.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之后</text>
+<text x="88.0" y="1022.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之后</text>
 <rect x="190" y="992" width="96" height="52" rx="2" fill="#FFFFFF" stroke="#232019" stroke-width="1.1"/>
 <line x1="256" y1="992" x2="256" y2="1044" stroke="#232019" stroke-width="0.9" opacity="0.45"/>
 <text x="223.0" y="1024.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="17" fill="#232019" text-anchor="middle">1</text>
@@ -178,7 +178,6 @@
 <text x="88.0" y="1138.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="10.5" fill="#9A9287" letter-spacing="0.06em">技巧</text>
 <text x="150.0" y="1138.0" font-family="'Noto Serif SC','Source Han Serif SC',SimSun,serif" font-size="16.5" fill="#232019" font-weight="600">问「cur 的下一个」而不是「cur」</text>
 <text x="423.8" y="1138.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6E675C">cur 自动就是前驱，省掉一个 prev 变量</text>
-<text x="88.0" y="1134.0" font-family="'Noto Sans SC','Microsoft YaHei',sans-serif" font-size="9.8" fill="#9A9287">之前</text>
 <rect x="190" y="1178" width="96" height="52" rx="2" fill="#FFFFFF" stroke="#232019" stroke-width="1.1"/>
 <line x1="256" y1="1178" x2="256" y2="1230" stroke="#232019" stroke-width="0.9" opacity="0.45"/>
 <text x="223.0" y="1210.0" font-family="Consolas,'Cascadia Mono','Courier New',monospace" font-size="17" fill="#232019" text-anchor="middle">2</text>
