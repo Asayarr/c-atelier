@@ -116,7 +116,7 @@ int main(void) {
 
 void reverse_list(Node **head){
     Node *prev = NULL;
-    Node *cur = head;
+    Node *cur = *head;              // ← Node** 要解一层
     while (cur != NULL)
     {
         Node *next = cur->next;
